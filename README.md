@@ -525,3 +525,7 @@ in Plane.
 | secret\_arns | Secrets Manager ARNs the deployment uses (ARNs only, never values). |
 | vpc\_id | VPC ID. |
 <!-- END_TF_DOCS -->
+
+## License
+
+GNU Affero General Public License v3.0, the same licence as Plane. See [LICENSE](LICENSE).
