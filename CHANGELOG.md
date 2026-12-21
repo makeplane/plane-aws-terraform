@@ -5,7 +5,7 @@
 First release candidate.
 
 ### Requirements
-- plane-enterprise chart 3.11.3 or later (configurable email Service). The defaults are chart 4.0.0 and Plane v4.2.0.
+- plane-enterprise chart 3.11.3 or later (configurable email Service). The defaults are chart 4.0.3 and Plane v4.2.1.
 - Plane AI needs a Plane release that supports it on Amazon OpenSearch Service (its Plane AI keeps Cohere's
   `Authorization` header when OpenSearch reads the key from Secrets Manager). This version of the module refuses
   `enable_components.pi` at plan, with either provider, until that release is out.

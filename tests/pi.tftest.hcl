@@ -367,7 +367,7 @@ run "accept_plain_embedding_key_pi_off" {
 run "reject_api_keys_below_plane_version_floor" {
   command = plan
   variables {
-    plane_version     = "v4.2.0" # the module's default
+    plane_version     = "v4.2.1" # the module's default
     enable_components = { pi = true }
     pi                = { api_keys = { chat_key_secret_arn = var.openai_key, embedding_key_secret_arn = var.cohere_key, embedding_key_json_field = "cohere_key" } }
   }
@@ -413,7 +413,7 @@ run "accept_api_keys_at_plane_version_floor" {
 run "accept_default_plane_version_pi_off" {
   command = plan
   variables {
-    plane_version = "v4.2.0"
+    plane_version = "v4.2.1"
     pi            = { api_keys = { chat_key_secret_arn = var.openai_key, embedding_key_secret_arn = var.cohere_key, embedding_key_json_field = "cohere_key" } }
   }
 }

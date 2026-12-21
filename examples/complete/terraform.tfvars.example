@@ -149,8 +149,8 @@ domain = "plane.example.com" # never change after install
 # use_storage_proxy    = false # true: attachments and images go through Plane's api instead of signed URLs
 # bucket_force_destroy = false
 
-# plane_version    = "v4.2.0" # Plane AI needs a newer Plane release (see the CHANGELOG)
-# chart_version    = "4.0.0"
+# plane_version    = "v4.2.1" # Plane AI needs a newer Plane release (see the CHANGELOG)
+# chart_version    = "4.0.3"
 # chart_repository = "https://helm.plane.so/"
 # chart_name       = "plane-enterprise"
 # helm_timeout     = 3600
