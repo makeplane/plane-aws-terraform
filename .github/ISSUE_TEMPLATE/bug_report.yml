@@ -1,0 +1,47 @@
+name: Bug report
+description: The module fails to plan or apply, or deploys something wrong.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Never paste credentials, state, tfvars with secret values, or full Helm values. Redact them.
+  - type: input
+    id: module_version
+    attributes:
+      label: Module version
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: terraform_version
+    attributes:
+      label: Terraform version (terraform version)
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: plane_version and chart_version, if you set them
+  - type: input
+    id: region
+    attributes:
+      label: AWS region
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened
+      description: The command you ran, what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: config
+    attributes:
+      label: Module inputs
+      description: The module block or the inputs you set, with secrets removed.
+      render: hcl
+  - type: textarea
+    id: output
+    attributes:
+      label: Error or plan output
+      description: The error, or the part of the plan that is wrong, with secrets removed.
+      render: shell
