@@ -31,5 +31,9 @@ the same in all three.
 
 ## Releases
 
-Versions follow semver and are published to the Terraform Registry from `v*` tags on `main`. Tags are never moved or
-deleted: a bad release is fixed with a new version.
+Versions follow semver. The `v*` tag is the release: the Terraform Registry publishes from it, and git sources pin it
+with `?ref=v<version>`. Tags are never moved or deleted: a bad release is fixed with a new version.
+
+To release, set the version's date in `CHANGELOG.md` through a pull request, then a repository admin runs the `release`
+workflow from `main` with the version (`0.1.0`, `0.1.0-rc.1`). It checks the CHANGELOG entry and CI on `main`'s head,
+then creates the tag and the GitHub Release. Don't push `v*` tags by hand: they skip those checks.
