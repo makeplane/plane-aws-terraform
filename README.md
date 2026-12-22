@@ -415,10 +415,17 @@ aws eks describe-addon-versions --region <region> --addon-name kube-proxy --kube
 
 They apply to Plane 4.x releases and are Plane issues, not module issues.
 
-- **Plane AI chat fails after the first sign-up.** pi-api's log shows `Failed to retrieve OAuth credentials`. Cause: the
-  first admin sign-up (god-mode) doesn't create Plane's marketplace apps. Create them, then restart Plane AI:
+- **Integrations and draw.io are missing after the first sign-up.** Settings > Integrations doesn't list them, and the
+  page editor has no draw.io block. Cause: the first admin sign-up (god-mode) doesn't create Plane's marketplace apps.
+  Create them once, right after that sign-up:
   ```bash
   kubectl -n plane exec deploy/plane-api-wl -- python manage.py reset_marketplace_app_secrets
+  ```
+  Then install draw.io in Settings > Integrations and reload any open page. Don't run the command again once
+  integrations are connected: it deletes and recreates every marketplace app's credentials.
+- **Plane AI chat fails after the first sign-up.** pi-api's log shows `Failed to retrieve OAuth credentials`. Same cause:
+  create the marketplace apps as above, then restart Plane AI:
+  ```bash
   kubectl -n plane rollout restart deploy/plane-pi-api-wl deploy/plane-pi-worker-wl
   ```
 - **Semantic search fails on a new install.** pi-api logs `[neural] unknown token [VALUE_NULL] after [model_id]`.
