@@ -68,6 +68,10 @@ jobs:
             echo "::error::CHANGELOG.md still says '$heading'. Set the release date first."
             exit 1
           fi
+          if ! grep -qE '\([0-9]{4}-[0-9]{2}-[0-9]{2}\)$' <<<"$heading"; then
+            echo "::error::'$heading' has no date. Write it as '## $VERSION (YYYY-MM-DD)'."
+            exit 1
+          fi
           # The entry runs from its heading to the next "## " heading.
           awk -v h="$heading" '$0 == h {f = 1; next} f && /^## / {exit} f' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
 
