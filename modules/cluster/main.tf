@@ -11,7 +11,6 @@ locals {
     }
   }
 
-  # A null version means "most recent for kubernetes_version".
   addon_version = {
     "vpc-cni"                = var.addon_versions.vpc_cni
     "coredns"                = var.addon_versions.coredns

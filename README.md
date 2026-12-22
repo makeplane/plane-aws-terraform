@@ -363,6 +363,15 @@ new version or remove `ami_release_version` (the nodes then get AWS's latest rel
 the plan fails on `node_group`, before anything changes: a release of the old version would otherwise fail the apply
 halfway, after the control plane is upgraded.
 
+Set `addon_versions` together with `kubernetes_version`: the defaults are builds for Kubernetes 1.36, and an add-on left
+out or `null` keeps its default. The plan fails on `addon_versions` if `kube_proxy` is a build for another version; check
+the others yourself. To list an add-on's versions for a Kubernetes version (`True` marks AWS's default):
+
+```bash
+aws eks describe-addon-versions --region <region> --addon-name kube-proxy --kubernetes-version <kubernetes_version> \
+  --query 'addons[].addonVersions[].[addonVersion, compatibilities[0].defaultVersion]' --output text
+```
+
 ## Things to know
 
 - **Never change `domain`.** Plane's licence is bound to it. The release and namespace are fixed to `plane`; the chart
@@ -434,7 +443,7 @@ They apply to Plane 4.x releases and are Plane issues, not module issues.
 | Name | Version |
 | ---- | ------- |
 | terraform | >= 1.10 |
-| aws | >= 6.28 |
+| aws | >= 6.59 |
 | helm | >= 3.0 |
 | local | >= 2.6 |
 | random | >= 3.6 |
@@ -444,7 +453,7 @@ They apply to Plane 4.x releases and are Plane issues, not module issues.
 
 | Name | Version |
 | ---- | ------- |
-| aws | >= 6.28 |
+| aws | >= 6.59 |
 
 ## Modules
 
@@ -473,7 +482,7 @@ They apply to Plane 4.x releases and are Plane issues, not module issues.
 | name | Prefix for every resource the module creates. Lowercase letters, digits and hyphens, at most 20 characters. | `string` | n/a | yes |
 | acme\_email | Path A (ingress.mode = "automated"), variant A.1: the Let's Encrypt account email. cert-manager issues the web<br/>certificate with HTTP-01 through Traefik: Plane must be public on port 80, and the certificate is issued once your<br/>DNS record for domain points at load\_balancer\_dns\_name. Leave null for your own certificates<br/>(ingress.tls\_certificate\_secret\_arn, variant A.2) or for path B. | `string` | `null` | no |
 | acme\_server | ACME directory URL. Use the Let's Encrypt staging URL for tests to avoid rate limits. | `string` | `"https://acme-v02.api.letsencrypt.org/directory"` | no |
-| addon\_versions | EKS managed add-on versions. null for an add-on means the most recent version for kubernetes\_version. | <pre>object({<br/>    vpc_cni                = optional(string, "v1.23.2-eksbuild.8")<br/>    coredns                = optional(string, "v1.14.7-eksbuild.22")<br/>    kube_proxy             = optional(string, "v1.36.0-eksbuild.58")<br/>    eks_pod_identity_agent = optional(string, "v1.4.1-eksbuild.3")<br/>    aws_ebs_csi_driver     = optional(string, "v1.67.2-eksbuild.1")<br/>  })</pre> | `{}` | no |
+| addon\_versions | EKS managed add-on versions. The defaults are builds for Kubernetes 1.36: set them together with kubernetes\_version. An add-on left out or null keeps the default. | <pre>object({<br/>    vpc_cni                = optional(string, "v1.23.2-eksbuild.8")<br/>    coredns                = optional(string, "v1.14.7-eksbuild.22")<br/>    kube_proxy             = optional(string, "v1.36.0-eksbuild.58")<br/>    eks_pod_identity_agent = optional(string, "v1.4.1-eksbuild.3")<br/>    aws_ebs_csi_driver     = optional(string, "v1.67.2-eksbuild.1")<br/>  })</pre> | `{}` | no |
 | az\_count | Availability zones to use. The RDS Multi-AZ DB cluster needs at least 3. | `number` | `3` | no |
 | bucket\_force\_destroy | Allow terraform destroy to delete the uploads bucket even when it holds objects. | `bool` | `false` | no |
 | chart\_name | Chart name in `chart_repository`. | `string` | `"plane-enterprise"` | no |

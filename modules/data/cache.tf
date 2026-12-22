@@ -39,6 +39,11 @@ resource "aws_elasticache_parameter_group" "valkey" {
   description = "Plane (${var.name}) Valkey"
 
   tags = var.tags
+
+  # A major upgrade needs a group of the new family: create it (new name) before the old one goes.
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_elasticache_replication_group" "valkey" {

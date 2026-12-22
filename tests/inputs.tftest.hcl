@@ -221,6 +221,7 @@ run "accepts_node_image_release_new_version" {
   variables {
     kubernetes_version = "1.37"
     node_group         = { ami_release_version = "1.37.1-20261201" }
+    addon_versions     = { kube_proxy = "v1.37.0-eksbuild.1" }
   }
 }
 
@@ -229,8 +230,16 @@ run "reject_node_image_release_other_version" {
   variables {
     kubernetes_version = "1.37"
     node_group         = { ami_release_version = "1.36.5-20261119" }
+    addon_versions     = { kube_proxy = "v1.37.0-eksbuild.1" }
   }
   expect_failures = [var.node_group]
+}
+
+# The kube-proxy default is a 1.36 build: raising kubernetes_version alone must not leave it behind.
+run "reject_kube_proxy_other_version" {
+  command = plan
+  variables { kubernetes_version = "1.37" }
+  expect_failures = [var.addon_versions]
 }
 
 run "reject_redis_replicas_too_many" {

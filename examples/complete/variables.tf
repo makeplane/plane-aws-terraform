@@ -191,7 +191,7 @@ variable "node_group" {
 }
 
 variable "addon_versions" {
-  description = "EKS managed add-on versions. null for an add-on means the most recent version for kubernetes_version."
+  description = "EKS managed add-on versions. The defaults are builds for Kubernetes 1.36: set them together with kubernetes_version. An add-on left out or null keeps the default."
   type = object({
     vpc_cni                = optional(string)
     coredns                = optional(string)

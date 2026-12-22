@@ -402,7 +402,7 @@ variable "node_group" {
 }
 
 variable "addon_versions" {
-  description = "EKS managed add-on versions. null for an add-on means the most recent version for kubernetes_version."
+  description = "EKS managed add-on versions. The defaults are builds for Kubernetes 1.36: set them together with kubernetes_version. An add-on left out or null keeps the default."
   type = object({
     vpc_cni                = optional(string, "v1.23.2-eksbuild.8")
     coredns                = optional(string, "v1.14.7-eksbuild.22")
@@ -412,6 +412,11 @@ variable "addon_versions" {
   })
   default  = {}
   nullable = false
+
+  validation {
+    condition     = startswith(var.addon_versions.kube_proxy, "v${var.kubernetes_version}.")
+    error_message = "addon_versions.kube_proxy must be a build for kubernetes_version (v${var.kubernetes_version}.x-eksbuild.N): when you raise kubernetes_version, set the add-on versions for the new version too (see README, \"Updating node images\")."
+  }
 }
 
 variable "helm_timeout" {
