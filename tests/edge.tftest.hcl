@@ -119,6 +119,11 @@ run "path_b_default" {
     error_message = "Plane's ServiceAccount must be declared bound to a cloud identity (EKS Pod Identity), with no annotations."
   }
   assert {
+    condition = contains(yamldecode(output.plane_helm_values).extraEnv,
+    { name = "AWS_ENDPOINT_URL_S3", value = "https://s3.us-east-1.amazonaws.com" })
+    error_message = "Plane must sign S3 URLs for the bucket's region: the global address redirects on a new bucket."
+  }
+  assert {
     condition     = output.redis_endpoint == "redis.mock:6379"
     error_message = "redis_endpoint must be host:port."
   }

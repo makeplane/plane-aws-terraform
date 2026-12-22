@@ -393,6 +393,9 @@ locals {
       { name = "TRUSTED_PROXY_IPS", value = var.vpc_cidr },
       # Route import tasks to worker_importers' queue (the chart doesn't set this for the api).
       { name = "CELERY_IMPORTERS_QUEUE_ENABLED", value = "1" },
+      # Sign S3 URLs for the bucket's region: the default global address redirects browser uploads while
+      # a new bucket's DNS propagates, and browsers block that redirect.
+      { name = "AWS_ENDPOINT_URL_S3", value = "https://s3.${var.region}.amazonaws.com" },
       ],
       local.pi_connector_env,
     )
