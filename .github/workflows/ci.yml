@@ -11,7 +11,7 @@ permissions:
 jobs:
   static:
     name: fmt, validate, tflint
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -51,7 +51,7 @@ jobs:
 
   checkov:
     name: checkov
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: bridgecrewio/checkov-action@v12
@@ -61,7 +61,7 @@ jobs:
 
   docs:
     name: terraform-docs up to date
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       # Same version as local runs, so the generated README matches.
