@@ -371,7 +371,7 @@ variable "node_group" {
     update-nodegroup-config --scaling-config desiredSize=N). Terraform sets desired_size
     only at creation and leaves later changes alone. Node images don't change on their own: null ami_release_version
     keeps the group's current EKS-optimized AL2023 release (AWS's latest when the group is created). Set it to a release
-    of kubernetes_version, e.g. "1.36.5-20261119" (see the README for how to find the latest release), to update the
+    of kubernetes_version, e.g. "1.36.5-20261119" (see docs/operations.md for how to find the latest release), to update the
     nodes, which replaces them one at a time.
   EOT
   type = object({
@@ -415,7 +415,7 @@ variable "addon_versions" {
 
   validation {
     condition     = startswith(var.addon_versions.kube_proxy, "v${var.kubernetes_version}.")
-    error_message = "addon_versions.kube_proxy must be a build for kubernetes_version (v${var.kubernetes_version}.x-eksbuild.N): when you raise kubernetes_version, set the add-on versions for the new version too (see README, \"Updating node images\")."
+    error_message = "addon_versions.kube_proxy must be a build for kubernetes_version (v${var.kubernetes_version}.x-eksbuild.N): when you raise kubernetes_version, set the add-on versions for the new version too (see docs/operations.md, \"Updating node images\")."
   }
 }
 
@@ -442,7 +442,7 @@ variable "postgres" {
     RDS PostgreSQL Multi-AZ DB cluster (1 writer + 2 readable standbys). storage_type: io1
     (default), io2 or gp3. iops: io1/io2 default 1000 (1000-256000); gp3 leaves it unset below 400 GiB (a fixed 3000),
     12000-64000 from 400 GiB. apply_immediately: false (default) leaves database changes to the maintenance window;
-    set it true for a major version upgrade (engine_version 15.x to 16.x, see the README) and any change you want now.
+    set it true for a major version upgrade (engine_version 15.x to 16.x, see docs/operations.md) and any change you want now.
     password_version (default 1): Bump to rotate the database password on the next apply: Plane has a short, planned
     interruption while its pods pick up the new password. There is no automatic rotation. log_retention_days (default
     90, as the EKS control-plane logs): how long CloudWatch Logs keeps the database log, in a log group the module owns.

@@ -13,4 +13,4 @@
 <!-- terraform test, a plan or apply on a real account, chart renders. -->
 
 - [ ] Upgrade steps described above, if users must act
-- [ ] README inputs and outputs regenerated with terraform-docs
+- [ ] `docs/inputs-outputs.md` regenerated with terraform-docs

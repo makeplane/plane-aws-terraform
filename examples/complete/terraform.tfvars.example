@@ -54,7 +54,7 @@ domain = "plane.example.com" # never change after install
 #   max_size            = 4
 #   desired_size        = 2
 #   disk_size_gb        = 50
-#   ami_release_version = null # keeps the node image; a release such as "1.36.5-20261119" updates the nodes (README)
+#   ami_release_version = null # keeps the node image; a release such as "1.36.5-20261119" updates the nodes (docs/operations.md)
 # }
 
 # addon_versions = {
@@ -73,7 +73,7 @@ domain = "plane.example.com" # never change after install
 #   iops                  = 1000   # io1/io2; for gp3 leave unset below 400 GiB
 #   backup_retention_days = 14
 #   deletion_protection   = true
-#   apply_immediately     = false  # true for a major version upgrade (README)
+#   apply_immediately     = false  # true for a major version upgrade (docs/operations.md)
 #   password_version      = 1      # bump to rotate the database password (short interruption)
 #   log_retention_days    = 90     # CloudWatch Logs retention of the database log
 # }
