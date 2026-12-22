@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security issue
+    url: https://github.com/makeplane/terraform-aws-plane/security/policy
+    about: Report security issues privately, not as an issue.
+  - name: Plane app questions and bugs
+    url: https://github.com/makeplane/plane/issues
+    about: Issues with Plane itself rather than with this module.

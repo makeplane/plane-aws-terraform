@@ -1,0 +1,19 @@
+name: Feature request
+description: Something the module should support.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Never paste credentials, state, tfvars with secret values, or full Helm values. Redact them.
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need
+      description: What you want to deploy or configure, and why the current inputs don't cover it.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The input or behaviour you'd like, if you have one in mind.
