@@ -2,3 +2,23 @@
 /.terraform.lock.hcl
 # Per-user backend settings (examples commit backend.hcl.example).
 backend.hcl
+
+# Terraform working files, state, plans and per-user inputs.
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+*.tfplan
+*.plan
+plan.out
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+*.tfvars
+!*.tfvars.example
+*.tfvars.json
+crash.log
+crash.*.log
+.idea/
+.DS_Store
