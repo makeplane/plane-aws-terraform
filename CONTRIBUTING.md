@@ -13,7 +13,7 @@ Thanks for helping improve the Plane module for AWS. Bug reports and feature req
    - `terraform test` (mock providers, no cloud credentials needed)
    - `tflint --init --config "$PWD/.tflint.hcl"` once, then `tflint --recursive --config "$PWD/.tflint.hcl"`
    - `checkov -d . --config-file .checkov.yml`
-   - `terraform-docs --config .terraform-docs.yml .` to regenerate the README inputs and outputs
+   - `terraform-docs --config .terraform-docs.yml .` (v0.24.x, as in CI) to regenerate the README inputs and outputs
 
    `pre-commit run --all-files` runs most of them.
 3. A new input goes in `variables.tf` and in `examples/complete` under the same name, with a description.
@@ -26,6 +26,7 @@ Thanks for helping improve the Plane module for AWS. Bug reports and feature req
 Versions follow semver. The `v*` tag is the release: the Terraform Registry publishes from it, and git sources pin it
 with `?ref=v<version>`. Tags are never moved or deleted: a bad release is fixed with a new version.
 
-To release, set the version's date in `CHANGELOG.md` through a pull request, then a repository admin runs the `release`
-workflow from `main` with the version (`0.1.0`, `0.1.0-rc.1`). It checks the CHANGELOG entry and CI on `main`'s head,
-then creates the tag and the GitHub Release. Don't push `v*` tags by hand: they skip those checks.
+To release, set the version's date in `CHANGELOG.md` (`## 0.1.0 (2026-01-31)`) through a pull request, then a
+repository admin runs the `release` workflow from `main` with the version (`0.1.0`, `0.1.0-rc.1`). It checks the
+CHANGELOG entry and CI on `main`'s head, then creates the tag and the GitHub Release. Don't push `v*` tags by hand: they
+skip those checks.
