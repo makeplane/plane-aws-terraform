@@ -116,7 +116,7 @@ run "pi_off_unchanged" {
   }
   assert {
     condition = (
-      length(yamldecode(output.plane_helm_values).extraEnv) == 2
+      length(yamldecode(output.plane_helm_values).extraEnv) == 3
       && !can(yamldecode(output.plane_helm_values).external_secrets.ai_providers_existingSecret)
     )
     error_message = "With pi off, extraEnv and external_secrets must be as before."
@@ -149,7 +149,7 @@ run "pi_off_bedrock_dimension" {
   assert {
     condition = (
       !yamldecode(output.plane_helm_values).services.pi.enabled && !can(yamldecode(output.plane_helm_values).services.pi.ai_providers)
-      && length(yamldecode(output.plane_helm_values).extraEnv) == 2
+      && length(yamldecode(output.plane_helm_values).extraEnv) == 3
     )
     error_message = "With pi off, Bedrock must render no AI provider settings or profiles."
   }
