@@ -55,7 +55,7 @@ step. This version installs Plane v4.2.1 by default.
 | [Deployment guide](https://github.com/makeplane/terraform-aws-plane/blob/main/docs/deployment-guide.md) | Step-by-step installation, ingress and certificates, DNS, removal, troubleshooting |
 | [Architecture](https://github.com/makeplane/terraform-aws-plane/blob/main/docs/architecture.md) | What the module creates and its defaults; search, email and file storage |
 | [Operations](https://github.com/makeplane/terraform-aws-plane/blob/main/docs/operations.md) | Scaling, password rotation, node images, PostgreSQL upgrades |
-| [Plane AI](https://github.com/makeplane/terraform-aws-plane/blob/main/docs/plane-ai.md) | Models and keys (not available in this version) |
+| [Plane AI](https://github.com/makeplane/terraform-aws-plane/blob/main/docs/plane-ai.md) | Turning it on, models and keys |
 | [Inputs and outputs](https://github.com/makeplane/terraform-aws-plane/blob/main/docs/inputs-outputs.md) | Every setting, with its type and default |
 | [Complete example](https://github.com/makeplane/terraform-aws-plane/tree/main/examples/complete) | A ready-to-use configuration with every input |
 

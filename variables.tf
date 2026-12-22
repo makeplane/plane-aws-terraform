@@ -35,7 +35,7 @@ variable "deployment_mode" {
 }
 
 variable "plane_version" {
-  description = "Plane release to install (chart planeVersion). Plane AI (enable_components.pi, either pi.provider) isn't available in this version of the module, which refuses it at plan with a Plane release tag. Release tags are checked against the minimum versions; other tags aren't checked."
+  description = "Plane release to install (chart planeVersion). Plane AI (enable_components.pi, either pi.provider) needs v4.2.1 or later. Release tags are checked at plan; other tags aren't."
   type        = string
   default     = "v4.2.1"
   nullable    = false
@@ -47,7 +47,7 @@ variable "plane_version" {
       sum([for i, n in regex("^v?([0-9]+)\\.([0-9]+)\\.([0-9]+)", local.pi_min_plane_version) : tonumber(n) * pow(1000, 2 - i)]),
       true
     )
-    error_message = "Plane AI (enable_components.pi) isn't available in this version of the module with plane_version ${var.plane_version}: set enable_components.pi = false."
+    error_message = "Plane AI (enable_components.pi) needs Plane ${local.pi_min_plane_version} or later, and plane_version is ${var.plane_version}: raise it, or set enable_components.pi = false."
   }
 }
 

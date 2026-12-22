@@ -26,7 +26,7 @@ variable "deployment_mode" {
 }
 
 variable "plane_version" {
-  description = "Plane release to install (chart planeVersion). Plane AI (enable_components.pi, either pi.provider) isn't available in this version of the module, which refuses it at plan with a Plane release tag. Release tags are checked against the minimum versions; other tags aren't checked."
+  description = "Plane release to install (chart planeVersion). Plane AI (enable_components.pi, either pi.provider) needs v4.2.1 or later. Release tags are checked at plan; other tags aren't."
   type        = string
   default     = null
 }

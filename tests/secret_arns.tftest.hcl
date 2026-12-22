@@ -100,7 +100,7 @@ variables {
   name   = "plane-test"
   domain = "plane.example.com"
   # At the Plane AI key-mode floor, so runs with Plane AI on test only the secret ARNs.
-  plane_version = "v99.0.0"
+  plane_version = "v4.2.1"
 
   web_tls    = "arn:aws:secretsmanager:us-east-1:123456789012:secret:plane/web-tls-AbCdEf"
   mail_tls   = "arn:aws:secretsmanager:us-east-1:123456789012:secret:plane/mail-tls-AbCdEf"

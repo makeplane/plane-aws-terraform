@@ -1,7 +1,6 @@
 # Plane AI
 
-> **Not available in this version of the module.** It refuses `enable_components.pi` at plan, because Plane v4.2.1 and
-> earlier don't support it on Amazon OpenSearch Service (only release tags are checked). This page describes the setup.
+Needs Plane v4.2.1 or later, the module's default (only release tags are checked).
 
 Off by default. `enable_components = { pi = true }` turns it on, and the module then sets up everything it needs: its
 database, a chat model and semantic search. Plane AI reads its models from its environment, which the module sets;
@@ -86,8 +85,7 @@ and its migrator assumes the role once to create the connector.
 
 **Moving the Cohere key to another secret.** Amazon OpenSearch Service reads the key from the secret named in the
 connector Plane AI created, and Plane AI doesn't update that connector. After you change
-`pi.api_keys.embedding_key_secret_arn` (or `embedding_key_json_field`) and apply, re-point it, then restart Plane AI
-(`pier.cli opensearch` needs Plane v4.1.0 or later, which key mode requires anyway):
+`pi.api_keys.embedding_key_secret_arn` (or `embedding_key_json_field`) and apply, re-point it, then restart Plane AI:
 
 ```bash
 kubectl -n plane exec deploy/plane-pi-api-wl -- python -m pier.cli opensearch model --force --yes
