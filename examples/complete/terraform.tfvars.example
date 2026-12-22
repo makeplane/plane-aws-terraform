@@ -109,7 +109,7 @@ domain = "plane.example.com" # never change after install
 # enable_components = {
 #   silo   = true
 #   drawio = true
-#   pi     = false # Plane AI: not available in this version of the module (see the CHANGELOG)
+#   pi     = false # Plane AI: not available in this version of the module
 # }
 
 # Plane AI (enable_components.pi = true): semantic search and chat. Default: one chat key (a vendor's, OpenAI by
