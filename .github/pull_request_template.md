@@ -6,7 +6,7 @@
 
 ## Depends on
 
-<!-- Chart or Plane versions, related pull requests in the other module repositories. "Nothing" is fine. -->
+<!-- Chart or Plane versions, related pull requests. "Nothing" is fine. -->
 
 ## How it was checked
 
