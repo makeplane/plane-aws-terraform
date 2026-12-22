@@ -17,8 +17,8 @@ Thanks for helping improve the Plane module for AWS. Bug reports and feature req
 
    `pre-commit run --all-files` runs most of them.
 3. A new input goes in `variables.tf` and in `examples/complete` under the same name, with a description.
-4. Add a line to `CHANGELOG.md` under the next version. A change that needs action on upgrade (a `moved` block, a
-   manual step, a new required input) gets an upgrade note.
+4. Give the pull request a clear title: it becomes a line in the release notes. A change that needs action on upgrade (a
+   `moved` block, a manual step, a new required input) says so in the description.
 5. Keep secrets out of code, tests and examples: the module reads them from the cloud's secret store.
 
 ## Releases
@@ -26,7 +26,6 @@ Thanks for helping improve the Plane module for AWS. Bug reports and feature req
 Versions follow semver. The `v*` tag is the release: the Terraform Registry publishes from it, and git sources pin it
 with `?ref=v<version>`. Tags are never moved or deleted: a bad release is fixed with a new version.
 
-To release, set the version's date in `CHANGELOG.md` (`## 0.1.0 (2026-01-31)`) through a pull request, then a
-repository admin runs the `release` workflow from `main` with the version (`0.1.0`, `0.1.0-rc.1`). It checks the
-CHANGELOG entry and CI on `main`'s head, then creates the tag and the GitHub Release. Don't push `v*` tags by hand: they
-skip those checks.
+To release, a repository admin runs the `release` workflow from `main` with the version (`0.1.0`, `0.1.0-rc.1`). It checks
+CI on `main`'s head, then creates the tag and the GitHub Release, with notes generated from the merged pull requests. Add
+any upgrade note to the release afterwards. Don't push `v*` tags by hand: they skip those checks.

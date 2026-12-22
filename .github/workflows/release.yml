@@ -1,7 +1,7 @@
 name: release
 
 # Run from main with the version. It checks main's head, then creates the v<version> tag (which the Terraform
-# Registry and ?ref=<tag> git sources read) and its GitHub Release from the CHANGELOG entry.
+# Registry and ?ref=<tag> git sources read) and its GitHub Release, with notes from the merged pull requests.
 on:
   workflow_dispatch:
     inputs:
@@ -57,24 +57,6 @@ jobs:
           fi
           echo "SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
-      - name: CHANGELOG has a dated entry for the version
-        run: |
-          heading=$(grep -m1 -E "^## ${VERSION//./\\.}( |$)" CHANGELOG.md || true)
-          if [ -z "$heading" ]; then
-            echo "::error::CHANGELOG.md has no '## $VERSION' heading."
-            exit 1
-          fi
-          if grep -qi 'unreleased' <<<"$heading"; then
-            echo "::error::CHANGELOG.md still says '$heading'. Set the release date first."
-            exit 1
-          fi
-          if ! grep -qE '\([0-9]{4}-[0-9]{2}-[0-9]{2}\)$' <<<"$heading"; then
-            echo "::error::'$heading' has no date. Write it as '## $VERSION (YYYY-MM-DD)'."
-            exit 1
-          fi
-          # The entry runs from its heading to the next "## " heading.
-          awk -v h="$heading" '$0 == h {f = 1; next} f && /^## / {exit} f' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
-
       - name: CI passed on main's head
         run: |
           # The ci workflow's three jobs, the same checks the main ruleset requires.
@@ -98,13 +80,16 @@ jobs:
 
       - name: Create the tag and the GitHub Release
         run: |
-          flags=(--target "$SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md")
+          flags=(--target "$SHA" --title "$TAG" --generate-notes)
           if [[ "$VERSION" == *-* ]]; then
             flags+=(--prerelease --latest=false)
           else
             # Latest only when it's the highest stable version (a patch for an older line isn't).
             highest=$( { git tag -l 'v*'; echo "$TAG"; } | grep -v -e '-' | sort -V | tail -1)
             if [ "$TAG" = "$highest" ]; then flags+=(--latest); else flags+=(--latest=false); fi
+            # Notes since the previous stable version, not since this version's release candidates.
+            previous=$( { git tag -l 'v*'; echo "$TAG"; } | grep -v -e '-' | sort -V | grep -B1 -Fx "$TAG" | head -1)
+            if [ "$previous" != "$TAG" ]; then flags+=(--notes-start-tag "$previous"); fi
           fi
           gh release create "$TAG" "${flags[@]}"
           echo "Released $TAG at $SHA." >> "$GITHUB_STEP_SUMMARY"

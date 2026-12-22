@@ -12,5 +12,5 @@
 
 <!-- terraform test, a plan or apply on a real account, chart renders. -->
 
-- [ ] `CHANGELOG.md` updated (with an upgrade note if users must act)
+- [ ] Upgrade steps described above, if users must act
 - [ ] README inputs and outputs regenerated with terraform-docs
