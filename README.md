@@ -3,8 +3,7 @@
 Terraform module that deploys [Plane](https://plane.so) Commercial on AWS with one `terraform apply`: the network,
 an EKS cluster, managed data services and Plane itself (the `plane-enterprise` Helm chart).
 
-> **Status:** release candidate (`0.1.0-rc.1`). It will be published on the Terraform Registry as `makeplane/plane/aws`;
-> until then, use the git source below. Issues and pull requests: this repository.
+> **Status:** release candidate (`0.1.0-rc.1`). Issues and pull requests: this repository.
 
 ## What it creates
 
@@ -57,7 +56,7 @@ Release candidates are used only with an exact `version` (e.g. `version = "0.1.0
 `source = "git::https://github.com/makeplane/terraform-aws-plane.git?ref=v0.1.0-rc.1"`.
 
 Installs Plane v4.2.1 with plane-enterprise chart 4.0.3 by default, and needs chart 3.11.3 or later. Plane AI
-needs a newer Plane release: see [Plane AI](#plane-ai).
+isn't available in this version: see [Plane AI](#plane-ai).
 
 A full example is in [`examples/complete`](examples/complete). For a step-by-step installation, see the
 [deployment guide](docs/deployment-guide.md).
@@ -179,8 +178,8 @@ receiving mail for **`intake.<domain>`** (set `email.smtp_domain` for another do
   `externalTrafficPolicy: Local`, so the email service sees the sender's real IP (SPF). The hostname is the
   `email_load_balancer_dns_name` output.
 - **MX record:** yours: `<smtp_domain> MX 10 <email NLB>` (`email_mx` in `dns_records`). It names the NLB's hostname
-  directly, so `email_host` (the A record other clouds need) is always null on AWS. The default is a subdomain so it
-  never collides with a CNAME on `domain` (an MX record can't share a name with a CNAME).
+  directly, so `email_host` is always null on AWS. The default is a subdomain so it never
+  collides with a CNAME on `domain` (an MX record can't share a name with a CNAME).
 - **Certificate** (STARTTLS/SMTPS): yours from Secrets Manager (`email.certificate_secret_arn`, see above); otherwise the
   email service generates a self-signed one at startup. Mail servers delivering on port 25 use opportunistic TLS and
   accept it; mail clients on 465/587 will warn. In path A with the email load balancer on, the module shows a warning
@@ -276,9 +275,11 @@ may read it, and the service reads the key itself. The module creates that role 
 module's domain can assume it, and it may read only the embedding key's secret (`secretsmanager:GetSecretValue`, and
 `kms:Decrypt` with this module's KMS key through Secrets Manager). Plane AI gets the role, the secret's ARN and the
 field (`AWS_OPENSEARCH_CONNECTOR_ROLE_ARN`, `AWS_OPENSEARCH_CONNECTOR_SECRET_ARN`, `AWS_OPENSEARCH_CONNECTOR_SECRET_KEY`),
-and its migrator assumes the role once to create the connector. Plane AI on AWS needs the Plane release whose Plane AI keeps Cohere's `Authorization: Bearer` header in this mode;
-this version of the module refuses `enable_components.pi` at plan (either provider) until that release is out, see the
-[CHANGELOG](CHANGELOG.md). Release tags are checked against the minimum versions; other tags aren't checked.
+and its migrator assumes the role once to create the connector.
+
+**Plane AI isn't available in this version of the module**: it refuses `enable_components.pi` at plan (either provider),
+because Plane v4.2.1 and earlier don't support it on Amazon OpenSearch Service. See the [CHANGELOG](CHANGELOG.md).
+Only release tags are checked; other tags aren't.
 
 **Moving the Cohere key to another secret.** Amazon OpenSearch Service reads the key from the secret named in the
 connector Plane AI created, and Plane AI doesn't update that connector. After you change
@@ -403,8 +404,7 @@ halfway, after the control plane is upgraded.
 
 ## Known Plane issues
 
-They apply to Plane 4.x releases and are Plane issues, not module issues: use these workarounds until they're fixed
-in Plane.
+They apply to Plane 4.x releases and are Plane issues, not module issues.
 
 - **Plane AI chat fails after the first sign-up.** pi-api's log shows `Failed to retrieve OAuth credentials`. Cause: the
   first admin sign-up (god-mode) doesn't create Plane's marketplace apps. Create them, then restart Plane AI:
@@ -491,7 +491,7 @@ in Plane.
 | opensearch | Amazon OpenSearch Service for Plane's search, on by default: a private domain in the VPC<br/>(HTTPS only, KMS, node-to-node encryption), reached by Plane with its Pod Identity role (SigV4, no passwords). The<br/>chart's Job creates the search indexes after every install and upgrade. enabled = false: Plane runs with search<br/>indexing off. | <pre>object({<br/>    enabled        = optional(bool, true)<br/>    engine_version = optional(string, "OpenSearch_2.19")<br/>    instance_type  = optional(string, "r7g.large.search")<br/>    instance_count = optional(number, 2)<br/>    volume_size_gb = optional(number, 10)<br/>    # Index names are "<index_prefix>_<name>" (default "plane"). Changing it on a running install<br/>    # needs the indexes created again and re-filled (manage_search_index index create + document index).<br/>    index_prefix = optional(string, "plane")<br/>  })</pre> | `{}` | no |
 | pi | Plane AI's models, used when enable\_components.pi = true (needs OpenSearch). The module sets up semantic search<br/>(pi creates the embedding model in OpenSearch at startup) and a chat model. provider = "api\_keys" (default): one<br/>chat key and embeddings on Cohere (api\_keys.embedding\_model, cohere/embed-v4.0). api\_keys.chat\_provider picks the<br/>chat key: a vendor ("openai", default; "anthropic", "xai", "baseten" or "meta"; Plane AI offers that vendor's<br/>built-in models) or "custom": your own model on any OpenAI-compatible API (pi's custom LLM). custom requires the<br/>OpenAI Chat Completions API at api\_keys.chat\_base\_url (e.g. https://host/v1 serving /chat/completions, bearer<br/>key) and api\_keys.chat\_model (the model ID it expects); optional chat\_model\_name and chat\_max\_tokens (default<br/>128000). These four are only for custom. Both keys are required, each a Secrets Manager secret in this account<br/>and region (full ARN; encrypted with aws/secretsmanager or this module's KMS key). The Cohere key must be a JSON<br/>field (embedding\_key\_json\_field): Amazon OpenSearch Service reads it from the secret itself, through a role the<br/>module creates. The chat key is plain text, or a JSON field (chat\_key\_json\_field); one JSON secret can hold both.<br/>provider = "bedrock" (alternative): keyless Amazon Bedrock through Plane's Pod Identity role; the module creates<br/>an application inference profile for each model from bedrock.embedding\_model (one of Plane AI's Bedrock embedding<br/>models) and bedrock.chat\_model\_id (an Anthropic Claude cross-Region inference profile ID, global. or a geography<br/>prefix such as us. or eu.; Plane AI calls it with the Anthropic API). The models must be available to the account<br/>in this region (Anthropic: submit the use case form once). Choose the provider and embedding model before the<br/>first install, even if Plane AI is turned on later: Plane's search indexes are created with its dimension, so<br/>changing it afterwards needs Plane's search indexes and Plane AI's indexes recreated. | <pre>object({<br/>    provider = optional(string, "api_keys")<br/>    api_keys = optional(object({<br/>      chat_provider            = optional(string, "openai")<br/>      chat_key_secret_arn      = optional(string)<br/>      chat_key_json_field      = optional(string)<br/>      chat_base_url            = optional(string)<br/>      chat_model               = optional(string)<br/>      chat_model_name          = optional(string)<br/>      chat_max_tokens          = optional(number)<br/>      embedding_model          = optional(string, "cohere/embed-v4.0")<br/>      embedding_key_secret_arn = optional(string)<br/>      embedding_key_json_field = optional(string)<br/>    }), {})<br/>    bedrock = optional(object({<br/>      embedding_model = optional(string, "bedrock/amazon.titan-embed-text-v2")<br/>      chat_model_id   = optional(string, "global.anthropic.claude-sonnet-4-6")<br/>      chat_model_name = optional(string, "Claude (Amazon Bedrock)")<br/>      chat_max_tokens = optional(number, 64000)<br/>    }), {})<br/>  })</pre> | `{}` | no |
 | plane\_values | Extra plane-enterprise chart values (YAML string), merged last. Never put secrets here: they end up in Terraform state and the Helm release. | `string` | `""` | no |
-| plane\_version | Plane release to install (chart planeVersion). Plane AI (enable\_components.pi, either pi.provider) needs a Plane release that supports it on Amazon OpenSearch Service; this version of the module refuses it at plan until that release is out (see the CHANGELOG). Release tags are checked against the minimum versions; other tags aren't checked. | `string` | `"v4.2.1"` | no |
+| plane\_version | Plane release to install (chart planeVersion). Plane AI (enable\_components.pi, either pi.provider) isn't available in this version of the module, which refuses it at plan with a Plane release tag (see the CHANGELOG). Release tags are checked against the minimum versions; other tags aren't checked. | `string` | `"v4.2.1"` | no |
 | postgres | RDS PostgreSQL Multi-AZ DB cluster (1 writer + 2 readable standbys). storage\_type: io1<br/>(default), io2 or gp3. iops: io1/io2 default 1000 (1000-256000); gp3 leaves it unset below 400 GiB (a fixed 3000),<br/>12000-64000 from 400 GiB. apply\_immediately: false (default) leaves database changes to the maintenance window;<br/>set it true for a major version upgrade (engine\_version 15.x to 16.x, see the README) and any change you want now.<br/>password\_version (default 1): Bump to rotate the database password on the next apply: Plane has a short, planned<br/>interruption while its pods pick up the new password. There is no automatic rotation. log\_retention\_days (default<br/>90, as the EKS control-plane logs): how long CloudWatch Logs keeps the database log, in a log group the module owns. | <pre>object({<br/>    engine_version        = optional(string, "15.19")<br/>    instance_class        = optional(string, "db.m6gd.large")<br/>    allocated_storage_gb  = optional(number, 100)<br/>    storage_type          = optional(string, "io1")<br/>    iops                  = optional(number)<br/>    backup_retention_days = optional(number, 14)<br/>    deletion_protection   = optional(bool, true)<br/>    apply_immediately     = optional(bool, false)<br/>    password_version      = optional(number, 1)<br/>    log_retention_days    = optional(number, 90)<br/>  })</pre> | `{}` | no |
 | rabbitmq | Amazon MQ for RabbitMQ. | <pre>object({<br/>    engine_version  = optional(string, "3.13")<br/>    instance_type   = optional(string, "mq.m7g.medium")<br/>    deployment_mode = optional(string, "CLUSTER_MULTI_AZ")<br/>  })</pre> | `{}` | no |
 | redis | ElastiCache Valkey with TLS, an AUTH token and at-rest encryption. replicas = 1 (default) adds a replica in another AZ with automatic failover; 0 is a single node. | <pre>object({<br/>    engine_version = optional(string, "8.2")<br/>    node_type      = optional(string, "cache.t3.medium")<br/>    replicas       = optional(number, 1)<br/>  })</pre> | `{}` | no |

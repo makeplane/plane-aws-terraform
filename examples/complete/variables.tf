@@ -26,7 +26,7 @@ variable "deployment_mode" {
 }
 
 variable "plane_version" {
-  description = "Plane release to install (chart planeVersion). Plane AI (enable_components.pi, either pi.provider) needs a Plane release that supports it on Amazon OpenSearch Service; this version of the module refuses it at plan until that release is out (see the CHANGELOG). Release tags are checked against the minimum versions; other tags aren't checked."
+  description = "Plane release to install (chart planeVersion). Plane AI (enable_components.pi, either pi.provider) isn't available in this version of the module, which refuses it at plan with a Plane release tag (see the CHANGELOG). Release tags are checked against the minimum versions; other tags aren't checked."
   type        = string
   default     = null
 }

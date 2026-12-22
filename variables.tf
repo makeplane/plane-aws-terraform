@@ -35,7 +35,7 @@ variable "deployment_mode" {
 }
 
 variable "plane_version" {
-  description = "Plane release to install (chart planeVersion). Plane AI (enable_components.pi, either pi.provider) needs a Plane release that supports it on Amazon OpenSearch Service; this version of the module refuses it at plan until that release is out (see the CHANGELOG). Release tags are checked against the minimum versions; other tags aren't checked."
+  description = "Plane release to install (chart planeVersion). Plane AI (enable_components.pi, either pi.provider) isn't available in this version of the module, which refuses it at plan with a Plane release tag (see the CHANGELOG). Release tags are checked against the minimum versions; other tags aren't checked."
   type        = string
   default     = "v4.2.1"
   nullable    = false
@@ -47,7 +47,7 @@ variable "plane_version" {
       sum([for i, n in regex("^v?([0-9]+)\\.([0-9]+)\\.([0-9]+)", local.pi_min_plane_version) : tonumber(n) * pow(1000, 2 - i)]),
       true
     )
-    error_message = "Plane AI (enable_components.pi) needs plane_version ${local.pi_min_plane_version} or later: in key mode, the first Plane release whose Plane AI keeps Cohere's Authorization header when Amazon OpenSearch Service reads the key from Secrets Manager; Bedrock mode is held to the same release, since it has only been tested on builds with that fix."
+    error_message = "Plane AI (enable_components.pi) isn't available in this version of the module with plane_version ${var.plane_version}: set enable_components.pi = false (see the CHANGELOG)."
   }
 }
 

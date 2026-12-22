@@ -78,7 +78,7 @@ resource "aws_rds_cluster" "postgres" {
   # checkov:skip=CKV_AWS_162:Plane authenticates with the module-generated password, not IAM database auth.
   # checkov:skip=CKV_AWS_133:Defaults to 14 days (postgres.backup_retention_days); checkov can't read optional() defaults.
   # checkov:skip=CKV_AWS_139:Defaults to true (postgres.deletion_protection); checkov can't read optional() defaults.
-  # checkov:skip=CKV2_AWS_8:An AWS Backup plan is planned (A25); RDS keeps automated backups (14 days) and a final snapshot meanwhile.
+  # checkov:skip=CKV2_AWS_8:No AWS Backup plan: RDS keeps automated backups (14 days) and a final snapshot.
   cluster_identifier = "${var.name}-pg"
 
   engine         = "postgres"

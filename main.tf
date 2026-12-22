@@ -51,8 +51,8 @@ locals {
     "bedrock/cohere.embed-english-v3"      = "cohere.embed-english-v3"
     "bedrock/cohere.embed-multilingual-v3" = "cohere.embed-multilingual-v3"
   }
-  # Plane AI needs the Plane release whose pi keeps Cohere's Authorization header when OpenSearch reads the key
-  # from Secrets Manager (key mode); Bedrock is held to the same release.
+  # Above every Plane release: refuses Plane AI, with either provider, on release tags (Plane v4.2.1 and earlier
+  # don't support it on Amazon OpenSearch Service).
   pi_min_plane_version = "v99.0.0"
 
   pi_mode = var.enable_components.pi ? var.pi.provider : null

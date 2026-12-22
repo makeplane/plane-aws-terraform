@@ -29,7 +29,7 @@ locals {
 }
 
 # EBS CSI driver identity. No Plane workload needs a volume by default (all data is external),
-# but the driver keeps the optional in-cluster RabbitMQ and future stateful workloads working.
+# but the driver keeps the optional in-cluster RabbitMQ and other stateful workloads working.
 module "ebs_csi_pod_identity" {
   source  = "terraform-aws-modules/eks-pod-identity/aws"
   version = "2.10.0"
@@ -94,7 +94,7 @@ module "eks" {
   }
 
   # min..max range (2..4 by default); no autoscaler. The EKS module ignores desired_size after creation, so a
-  # manual (or future autoscaler) scale-out isn't reverted by the next apply.
+  # manual (or autoscaler) scale-out isn't reverted by the next apply.
   eks_managed_node_groups = {
     default = {
       ami_type                       = "AL2023_x86_64_STANDARD"

@@ -109,7 +109,7 @@ domain = "plane.example.com" # never change after install
 # enable_components = {
 #   silo   = true
 #   drawio = true
-#   pi     = false # Plane AI: also set pi below; needs a newer plane_version (see plane_version)
+#   pi     = false # Plane AI: not available in this version of the module (see the CHANGELOG)
 # }
 
 # Plane AI (enable_components.pi = true): semantic search and chat. Default: one chat key (a vendor's, OpenAI by
@@ -149,7 +149,7 @@ domain = "plane.example.com" # never change after install
 # use_storage_proxy    = false # true: attachments and images go through Plane's api instead of signed URLs
 # bucket_force_destroy = false
 
-# plane_version    = "v4.2.1" # Plane AI needs a newer Plane release (see the CHANGELOG)
+# plane_version    = "v4.2.1"
 # chart_version    = "4.0.3"
 # chart_repository = "https://helm.plane.so/"
 # chart_name       = "plane-enterprise"
