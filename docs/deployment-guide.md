@@ -101,7 +101,8 @@ Pick one option before you configure.
 
 **About A.1:** Let's Encrypt checks domain ownership over HTTP, so Plane must be reachable from the whole internet on
 port 80. The certificate is issued a few minutes after your DNS record points at the load balancer, and it renews
-automatically. If you need to restrict who can reach Plane, choose A.2 or B.
+automatically. If you need to restrict who can reach Plane, choose A.2 or B. While testing, use the Let's Encrypt staging
+server (`acme_server`).
 
 **Email certificate (any option):** the email service uses a certificate for encrypted mail. If you don't provide one,
 it generates a self-signed certificate. That's fine for receiving mail from other mail servers. To use a trusted one,
@@ -148,9 +149,12 @@ Get the module at a release from the Registry page or the repository's tags:
 ```bash
 git clone https://github.com/makeplane/terraform-aws-plane.git
 cd terraform-aws-plane
-git checkout <release-tag>   # for example v0.1.0
+git checkout <release-tag>   # for example v1.0.0-rc.1
 cd examples/complete
 ```
+
+To call the module from your own configuration instead, use `source = "makeplane/plane/aws"` with a `version`, or
+`source = "git::https://github.com/makeplane/terraform-aws-plane.git?ref=<release-tag>"`.
 
 Point Terraform at your state bucket:
 
@@ -208,8 +212,8 @@ acme_email = "ops@example.com" # Let's Encrypt account email, for expiry notices
 | Email without a public endpoint | `email = { load_balancer = false }` | The email service runs, but can't receive mail from the internet |
 | No email | `email = { enabled = false }` | No email service and no email load balancer |
 | No search | `opensearch = { enabled = false }` | No OpenSearch; Plane runs with search indexing off, so search is more limited. Plane AI needs OpenSearch, so it can't be on |
-| Plane AI (a vendor chat key or a custom model, and Cohere) | `enable_components = { pi = true }` and `pi = { api_keys = { chat_key_secret_arn = "…", embedding_key_secret_arn = "…", embedding_key_json_field = "…" } }` | Chat on one key: `chat_provider` `openai` (default), `anthropic`, `xai`, `baseten` or `meta` (that vendor's built-in models), or `custom`: your own model on any OpenAI-compatible API (it requires the OpenAI Chat Completions API at `chat_base_url`, plus `chat_model`). Cohere embeddings. Keys in Secrets Manager: the Cohere key as a JSON field (`embedding_key_json_field`; Amazon OpenSearch Service reads it from the secret itself), the chat key as plain text or a JSON field. Both keys are required. Plane AI isn't available in this version of the module, which refuses it at plan. The README's Plane AI section has the commands |
-| Plane AI on Amazon Bedrock (alternative) | `enable_components = { pi = true }` and `pi = { provider = "bedrock" }` | Plane AI with Bedrock models, no keys: Titan Text Embeddings V2 and Claude Sonnet 4.6 (`pi.bedrock` to change them). Before the apply, make sure the models are available in your region and, for Claude, submit Anthropic's use case form and open the model once in the Bedrock playground as an administrator. See the README's Plane AI section |
+| Plane AI (a vendor chat key or a custom model, and Cohere) | `enable_components = { pi = true }` and `pi = { api_keys = { chat_key_secret_arn = "…", embedding_key_secret_arn = "…", embedding_key_json_field = "…" } }` | Chat on one key: `chat_provider` `openai` (default), `anthropic`, `xai`, `baseten` or `meta` (that vendor's built-in models), or `custom`: your own model on any OpenAI-compatible API (it requires the OpenAI Chat Completions API at `chat_base_url`, plus `chat_model`). Cohere embeddings. Keys in Secrets Manager: the Cohere key as a JSON field (`embedding_key_json_field`; Amazon OpenSearch Service reads it from the secret itself), the chat key as plain text or a JSON field. Both keys are required. [Plane AI](plane-ai.md) has the commands |
+| Plane AI on Amazon Bedrock (alternative) | `enable_components = { pi = true }` and `pi = { provider = "bedrock" }` | Plane AI with Bedrock models, no keys: Titan Text Embeddings V2 and Claude Sonnet 4.6 (`pi.bedrock` to change them). Before the apply, make sure the models are available in your region and, for Claude, submit Anthropic's use case form and open the model once in the Bedrock playground as an administrator. See [Plane AI](plane-ai.md) |
 | Files through Plane's api | `use_storage_proxy = true` | Attachments and images go through Plane's api instead of direct signed URLs. See below |
 | Different VPC range | `vpc_cidr = "10.80.0.0/16"` | Avoids overlap with networks you peer with |
 | Extra admins | `cluster_admin_principal_arns = ["arn:aws:iam::<account>:role/<role>"]` | Cluster admin access for these IAM roles or users |
@@ -327,7 +331,7 @@ kubectl -n plane get externalsecret plane-web-tls   # STATUS SecretSynced
      --set ingress.enabled=true,ingress.controller=traefik \
      --show-only templates/ingress-traefik.yaml --show-only templates/traefik-middleware.yaml > plane-routes.yaml
    ```
-   The routes use Traefik's `websecure` entry point.
+   The routes use Traefik's `websecure` entry point unless you set `ingress.traefik.entryPoints`.
 
    **NGINX:**
    ```bash
@@ -348,6 +352,9 @@ kubectl -n plane get externalsecret plane-web-tls   # STATUS SecretSynced
    to. Plane needs WebSocket support on `/live/` and an upload size limit of at least 20 MB.
 
    With `use_storage_proxy = true`, set the limit to at least your largest file (on NGINX, `proxy-body-size` above).
+
+   Your ingress should drop the client-sent `CF-Connecting-IP`, `True-Client-IP` and `X-Real-IP` headers and must not
+   pass a client-sent `X-Forwarded-For` through (the api takes its leftmost entry), as option A's Traefik does.
 4. **Apply the routes:**
    ```bash
    kubectl -n plane apply -f plane-routes.yaml
@@ -372,13 +379,13 @@ before applying.
 | Task | How |
 |---|---|
 | Upgrade Plane | Use the new module release: set the new module `version` (or check out the new tag if you use the example directly), then `terraform init -upgrade`, plan and apply. Read the release notes first. Migrations and search indexes run automatically. Option B: regenerate and re-apply your routes. |
-| Upgrade PostgreSQL (major) | Take a snapshot, then set `postgres = { engine_version = "<new version>", apply_immediately = true }`, plan and apply: the module creates the new parameter group first, upgrades the database in place (minutes of downtime) and removes the old group. See the README. |
+| Upgrade PostgreSQL (major) | Take a snapshot, then set `postgres = { engine_version = "<new version>", apply_immediately = true }`, plan and apply: the module creates the new parameter group first, upgrades the database in place (minutes of downtime) and removes the old group. See [Operations](operations.md#upgrading-postgresql-to-a-new-major-version). |
 | More capacity | Add nodes in AWS, up to `max_size` (see the node count note below), and Plane replicas through `plane_values`, for example `plane_values = "services: { api: { replicas: 4 }, worker: { replicas: 4 } }"`. |
 | Send files through Plane's api, or stop | Set `use_storage_proxy`, then plan and apply. The bucket and its files don't change. Size the api and your ingress's limit first (section 5). |
 | Renew your certificate (A.2, email) | Update the secret's value in Secrets Manager. Plane picks it up within an hour. Option A.1 renews automatically. |
 | Backups | RDS keeps automated backups for 14 days, and takes a final snapshot if the database is deleted. S3 keeps old versions of files for 30 days. |
-| Update node images | Node images never change on their own. Find the latest release (module README, "Updating node images"), set `node_group = { ami_release_version = "<release>" }`, plan and apply: the nodes are replaced one at a time. |
-| Rotate the database password | Bump `postgres.password_version` and apply; Plane has a short, planned interruption while its pods pick up the new password. There is no automatic rotation. See the module README ("Rotating the database password"). |
+| Update node images | Node images never change on their own. Find the latest release ([Operations](operations.md#updating-node-images)), set `node_group = { ami_release_version = "<release>" }`, plan and apply: the nodes are replaced one at a time. |
+| Rotate the database password | Bump `postgres.password_version` and apply; Plane has a short, planned interruption while its pods pick up the new password. There is no automatic rotation. See [Operations](operations.md#rotating-the-database-password). |
 | Secrets | The database password, cache and queue credentials and Plane's app keys are in Secrets Manager under `plane/<name>/`. |
 
 **Never change** `name` or `domain` after installation, and never delete or change the `plane/<name>/app-keys` secret:

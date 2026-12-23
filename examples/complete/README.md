@@ -27,7 +27,7 @@ Certificates?
 |---|---|---|
 | **A.1** Let's Encrypt | `ingress = { mode = "automated" }`, `acme_email` (optional: `email.certificate_secret_arn`) | Create the DNS records (`terraform output dns_records`); the web certificate is issued once the record exists. Plane must be public on port 80. |
 | **A.2** Your certificates | `ingress = { mode = "automated", tls_certificate_secret_arn = … }` (optional: `email.certificate_secret_arn`) | Create the DNS records |
-| **B** Bring your own | Nothing (default) | Install your ingress controller, apply Plane's routes (module README, "Path B routes"), add your certificate, create the DNS records |
+| **B** Bring your own | Nothing (default) | Install your ingress controller, apply Plane's routes ([deployment guide](../../docs/deployment-guide.md#option-b)), add your certificate, create the DNS records |
 
 Without an email certificate, the email service uses a self-signed one (fine for receiving mail).
 

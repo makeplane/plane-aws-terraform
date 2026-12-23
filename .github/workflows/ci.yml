@@ -64,12 +64,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      # Same version as local runs, so the generated README matches.
+      # Same version as local runs, so the generated docs match.
       - name: Install terraform-docs
         run: |
           curl -sSLo /tmp/terraform-docs.tar.gz https://github.com/terraform-docs/terraform-docs/releases/download/v0.24.0/terraform-docs-v0.24.0-linux-amd64.tar.gz
           tar -xzf /tmp/terraform-docs.tar.gz -C /tmp terraform-docs
-      - name: Check README
+      - name: Check docs/inputs-outputs.md
         run: /tmp/terraform-docs --config .terraform-docs.yml --output-check .
       # examples/complete must declare every module input, under the same name (plus region for the provider).
       - name: Example declares every module input

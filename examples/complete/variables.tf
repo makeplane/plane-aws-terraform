@@ -26,7 +26,7 @@ variable "deployment_mode" {
 }
 
 variable "plane_version" {
-  description = "Plane release to install (chart planeVersion). Plane AI (enable_components.pi, either pi.provider) isn't available in this version of the module, which refuses it at plan with a Plane release tag. Release tags are checked against the minimum versions; other tags aren't checked."
+  description = "Plane release to install (chart planeVersion). Plane AI (enable_components.pi, either pi.provider) needs v4.2.0 or later. Release tags are checked at plan; other tags aren't."
   type        = string
   default     = null
 }
@@ -176,7 +176,7 @@ variable "node_group" {
     update-nodegroup-config --scaling-config desiredSize=N). Terraform sets desired_size
     only at creation and leaves later changes alone. Node images don't change on their own: null ami_release_version
     keeps the group's current EKS-optimized AL2023 release (AWS's latest when the group is created). Set it, e.g.
-    "1.36.5-20261119" (see the README for how to find the latest release), to update the nodes, which replaces them one
+    "1.36.5-20261119" (see docs/operations.md for how to find the latest release), to update the nodes, which replaces them one
     at a time.
   EOT
   type = object({
@@ -254,8 +254,8 @@ variable "rabbitmq" {
 variable "opensearch" {
   description = <<-EOT
     Amazon OpenSearch Service for Plane's search, on by default: a private domain in the VPC
-    (HTTPS only, KMS, node-to-node encryption), reached by Plane with its Pod Identity role (SigV4, no passwords). After
-    the first install, create the search indexes once (see the README). enabled = false: Plane runs with search
+    (HTTPS only, KMS, node-to-node encryption), reached by Plane with its Pod Identity role (SigV4, no passwords). The
+    chart's Job creates the search indexes after every install and upgrade. enabled = false: Plane runs with search
     indexing off.
   EOT
   type = object({
