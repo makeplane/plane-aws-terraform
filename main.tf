@@ -52,7 +52,7 @@ locals {
     "bedrock/cohere.embed-multilingual-v3" = "cohere.embed-multilingual-v3"
   }
   # The lowest Plane release this module allows Plane AI on, with either provider.
-  pi_min_plane_version = "v4.2.1"
+  pi_min_plane_version = "v4.2.0"
 
   pi_mode = var.enable_components.pi ? var.pi.provider : null
   pi_embedding_model = {

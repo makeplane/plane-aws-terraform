@@ -1,6 +1,6 @@
 # Plane AI
 
-Needs Plane v4.2.1 or later, the module's default (only release tags are checked).
+Needs Plane v4.2.0 or later; the module installs v4.2.1 by default. Only release tags are checked.
 
 Off by default. `enable_components = { pi = true }` turns it on, and the module then sets up everything it needs: its
 database, a chat model and semantic search. Plane AI reads its models from its environment, which the module sets;

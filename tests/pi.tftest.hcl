@@ -103,7 +103,7 @@ variables {
   name   = "plane-test"
   domain = "plane.example.com"
   # At the Plane AI key-mode floor, so key-mode runs test their own rules; the floor runs set their own.
-  plane_version = "v4.2.1"
+  plane_version = "v4.2.0"
 
   openai_key = "arn:aws:secretsmanager:us-east-1:123456789012:secret:plane/openai-key-AbCdEf"
   cohere_key = "arn:aws:secretsmanager:us-east-1:123456789012:secret:plane/cohere-key-AbCdEf"
@@ -367,7 +367,7 @@ run "accept_plain_embedding_key_pi_off" {
 run "reject_api_keys_below_plane_version_floor" {
   command = plan
   variables {
-    plane_version     = "v4.2.0"
+    plane_version     = "v4.1.4"
     enable_components = { pi = true }
     pi                = { api_keys = { chat_key_secret_arn = var.openai_key, embedding_key_secret_arn = var.cohere_key, embedding_key_json_field = "cohere_key" } }
   }
@@ -399,13 +399,13 @@ run "api_keys_non_release_tag_not_checked" {
 
 run "accept_api_keys_at_plane_version_floor" {
   variables {
-    plane_version     = "v4.2.1"
+    plane_version     = "v4.2.0"
     enable_components = { pi = true }
     pi                = { api_keys = { chat_key_secret_arn = var.openai_key, embedding_key_secret_arn = var.cohere_key, embedding_key_json_field = "cohere_key" } }
   }
 
   assert {
-    condition     = yamldecode(output.plane_helm_values).planeVersion == "v4.2.1" && yamldecode(output.plane_helm_values).services.pi.enabled
+    condition     = yamldecode(output.plane_helm_values).planeVersion == "v4.2.0" && yamldecode(output.plane_helm_values).services.pi.enabled
     error_message = "A release at the floor must be accepted with Plane AI on."
   }
 }
@@ -413,7 +413,7 @@ run "accept_api_keys_at_plane_version_floor" {
 run "accept_release_below_floor_pi_off" {
   command = plan
   variables {
-    plane_version = "v4.2.0"
+    plane_version = "v4.1.4"
     pi            = { api_keys = { chat_key_secret_arn = var.openai_key, embedding_key_secret_arn = var.cohere_key, embedding_key_json_field = "cohere_key" } }
   }
 }
@@ -422,7 +422,7 @@ run "accept_release_below_floor_pi_off" {
 run "reject_bedrock_below_plane_version_floor" {
   command = plan
   variables {
-    plane_version     = "v4.2.0"
+    plane_version     = "v4.1.4"
     enable_components = { pi = true }
     pi                = { provider = "bedrock" }
   }
